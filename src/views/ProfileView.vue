@@ -37,6 +37,12 @@ const user = ref(null);
 const loading = ref(true);
 const error = ref('');
 
+const withTimeout = (ms) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timeoutId) };
+};
+
 onMounted(async () => {
   const token = localStorage.getItem('token');
 
@@ -47,12 +53,22 @@ onMounted(async () => {
   }
 
   try {
-    const res = await fetch('https://dummyjson.com/auth/me', {
+    const timeout = withTimeout(10000);
+    const options = {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`
-      }
-    });
+      },
+      signal: timeout.signal
+    };
+
+    let res;
+    try {
+      res = await fetch('https://dummyjson.com/auth/me', options);
+    } catch {
+      res = await fetch('/api/auth/me', options);
+    }
+    timeout.clear();
 
     const data = await res.json();
 
@@ -63,7 +79,10 @@ onMounted(async () => {
 
     user.value = data;
   } catch (e) {
-    error.value = e.message || 'Network error';
+    error.value =
+      e?.name === 'AbortError'
+        ? 'Timeout: cannot reach dummyjson.com (check internet / firewall)'
+        : e?.message || 'Network error';
   } finally {
     loading.value = false;
   }

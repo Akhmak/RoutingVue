@@ -29,16 +29,30 @@ const users = ref([]);
 const loading = ref(true);
 const error = ref('');
 
+const withTimeout = (ms) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timeoutId) };
+};
+
 onMounted(async () => {
   try {
-    const res = await fetch('https://dummyjson.com/users');
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.message || 'Failed to load users');
+    const timeout = withTimeout(10000);
+    let res;
+    try {
+      res = await fetch('https://dummyjson.com/users', { signal: timeout.signal });
+    } catch {
+      res = await fetch('/api/users', { signal: timeout.signal });
     }
+    timeout.clear();
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to load users');
     users.value = data.users || [];
   } catch (e) {
-    error.value = e.message || 'Unknown error';
+    error.value =
+      e?.name === 'AbortError'
+        ? 'Timeout: cannot reach dummyjson.com (check internet / firewall)'
+        : e?.message || 'Unknown error';
   } finally {
     loading.value = false;
   }

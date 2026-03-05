@@ -8,7 +8,7 @@
 
       <form @submit.prevent="handleSubmit">
         <div class="form-field">
-          <label for="login">Login</label>
+          <label for="login">Username</label>
           <input
             id="login"
             v-model="username"
@@ -50,20 +50,34 @@ const password = ref('');
 const error = ref('');
 const submitting = ref(false);
 
+const withTimeout = (ms) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timeoutId) };
+};
+
 const handleSubmit = async () => {
   error.value = '';
   submitting.value = true;
   try {
-    const res = await fetch('https://dummyjson.com/auth/login', {
+    const timeout = withTimeout(10000);
+    const options = {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
+      signal: timeout.signal,
       body: JSON.stringify({
-        username: username.value,
-        password: password.value
+        username: username.value.trim(),
+        password: password.value.trim()
       })
-    });
+    };
+
+    let res;
+    try {
+      res = await fetch('https://dummyjson.com/auth/login', options);
+    } catch {
+      res = await fetch('/api/auth/login', options);
+    }
+    timeout.clear();
 
     const data = await res.json();
 
@@ -72,13 +86,20 @@ const handleSubmit = async () => {
       return;
     }
 
-    if (data.token) {
-      localStorage.setItem('token', data.token);
+    const token = data.token || data.accessToken;
+    if (!token) {
+      error.value = 'Auth succeeded, but token is missing in response';
+      return;
     }
+    localStorage.setItem('token', token);
 
     router.push('/profile');
   } catch (e) {
-    error.value = e.message || 'Network error';
+    if (e?.name === 'AbortError') {
+      error.value = 'Timeout: cannot reach dummyjson.com (check internet / firewall)';
+    } else {
+      error.value = e?.message || 'Network error';
+    }
   } finally {
     submitting.value = false;
   }

@@ -25,9 +25,13 @@ a {
 .layout__header {
   display: flex;
   justify-content: flex-end;
-  gap: 32px;
   padding: 24px 80px;
   font-weight: 600;
+}
+
+.layout__nav {
+  display: flex;
+  gap: 32px;
 }
 
 .layout__main {
@@ -50,21 +54,52 @@ a {
   margin-bottom: 8px;
 }
 
-.icon-square {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
+.layout__footer-copy {
+  font-size: 13px;
+}
+
+.social-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a1a;
-  color: #fff;
-  font-size: 18px;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+  transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.social-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.social-icon--facebook {
+  background: #1d4ed8;
+}
+
+.social-icon--instagram {
+  background: radial-gradient(circle at 30% 30%, #f9a8d4, #db2777 45%, #eab308 80%);
+}
+
+.social-icon--twitter {
+  background: #0ea5e9;
+}
+
+.social-icon--linkedin {
+  background: #2563eb;
+}
+
+.social-icon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  filter: brightness(1.05);
 }
 
 .card {
   background: #ffffff;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
   border-radius: 18px;
   padding: 32px 40px;
 }
@@ -136,6 +171,11 @@ a {
   align-items: center;
 }
 
+.home--hero {
+  width: min(980px, calc(100vw - 120px));
+  justify-content: space-between;
+}
+
 .home__content {
   max-width: 420px;
 }
@@ -150,16 +190,19 @@ a {
   line-height: 1.5;
 }
 
-.home__image {
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 20%, #4ade80, #22c55e 40%, #111827 70%);
+.home__hero-art {
+  width: 420px;
+  height: 280px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 64px;
+}
+
+.home__hero-img {
+  width: 320px;
+  height: 320px;
+  object-fit: contain;
+  filter: none;
 }
 
 .users-list {
@@ -173,7 +216,7 @@ a {
   padding: 12px 18px;
   border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -206,7 +249,7 @@ a {
   height: 220px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
 }
 
 .text-muted {
